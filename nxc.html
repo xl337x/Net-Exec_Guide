@@ -3,113 +3,179 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NetExec Command Reference</title>
+<title>NetExec Command Reference & Generator</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 :root{--bg:#0a0e14;--bg2:#0d1117;--bg3:#161b22;--card:#1a1f27;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--muted:#6e7681;--green:#3fb950;--blue:#58a6ff;--purple:#a371f7;--orange:#f0883e;--red:#f85149;--yellow:#d29922;--cyan:#39c5cf;--mono:'JetBrains Mono',monospace;--sans:'IBM Plex Sans',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.5}
-::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#21262d}::-webkit-scrollbar-thumb{background:#484f58;border-radius:4px}
-.app{display:flex;min-height:100vh}
-.sidebar{width:260px;background:var(--bg2);border-right:1px solid var(--border);position:fixed;height:100vh;overflow-y:auto;z-index:100}
-.sidebar-header{padding:16px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,var(--bg3),var(--bg2))}
-.logo{display:flex;align-items:center;gap:10px}
-.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--green),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;color:var(--bg)}
-.logo-text{font-family:var(--mono);font-weight:700;font-size:16px}
-.logo-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#21262d}::-webkit-scrollbar-thumb{background:#484f58;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#6e7681}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+
+/* Global Generator Bar */
+.gen-bar{background:linear-gradient(180deg,#0f1419 0%,var(--bg2) 100%);border-bottom:2px solid var(--green);padding:16px 24px;position:sticky;top:0;z-index:200}
+.gen-bar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.gen-bar-title{display:flex;align-items:center;gap:12px}
+.gen-bar-title h1{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--green)}
+.gen-bar-title .logo{width:32px;height:32px;background:linear-gradient(135deg,var(--green),var(--cyan));border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:12px;color:var(--bg)}
+.gen-bar-nav{display:flex;gap:12px;align-items:center}
+.nav-link{padding:6px 12px;border-radius:4px;font-size:12px;color:var(--text2);transition:.15s}
+.nav-link:hover{background:var(--bg3);color:var(--text);text-decoration:none}
+.nav-link.active{background:var(--green);color:var(--bg)}
+.gen-bar-inputs{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.gen-group{display:flex;flex-direction:column;gap:4px}
+.gen-group label{font-size:10px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px}
+.gen-group input{padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--orange);font-family:var(--mono);font-size:13px;width:140px;transition:.15s}
+.gen-group input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 2px rgba(240,136,62,.2)}
+.gen-group input::placeholder{color:var(--muted)}
+.gen-apply-btn{padding:8px 20px;background:var(--green);border:none;border-radius:4px;color:var(--bg);font-size:13px;font-weight:600;cursor:pointer;transition:.15s;height:36px}
+.gen-apply-btn:hover{background:#4ac95f;transform:translateY(-1px)}
+.gen-clear-btn{padding:8px 16px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text2);font-size:13px;cursor:pointer;transition:.15s;height:36px}
+.gen-clear-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* Layout */
+.app{display:flex;min-height:calc(100vh - 120px)}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:120px;height:calc(100vh - 120px);overflow-y:auto;z-index:100}
 .sidebar-content{padding:12px}
-.filter-section{margin-bottom:20px}
-.filter-title{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.filter-title::before{content:'';width:3px;height:10px;background:var(--green);border-radius:2px}
-.filter-options{display:flex;flex-direction:column;gap:3px}
-.filter-opt{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:4px;cursor:pointer;transition:.15s;border:1px solid transparent;font-size:12px}
+.filter-section{margin-bottom:16px}
+.filter-title{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;padding-left:4px}
+.filter-options{display:flex;flex-direction:column;gap:2px}
+.filter-opt{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:4px;cursor:pointer;transition:.1s;font-size:12px}
 .filter-opt:hover{background:var(--bg3)}
-.filter-opt.active{background:var(--bg3);border-color:var(--green)}
-.filter-opt input{appearance:none;width:14px;height:14px;border:2px solid var(--border);border-radius:3px;background:var(--bg);cursor:pointer;position:relative}
+.filter-opt.active{background:var(--bg3);border-left:2px solid var(--green)}
+.filter-opt input{appearance:none;width:12px;height:12px;border:2px solid var(--border);border-radius:2px;background:var(--bg);cursor:pointer;position:relative;flex-shrink:0}
 .filter-opt input:checked{background:var(--green);border-color:var(--green)}
-.filter-opt input:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--bg);font-size:9px;font-weight:700}
+.filter-opt input:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--bg);font-size:8px;font-weight:700}
 .filter-label{color:var(--text2);flex:1}
-.filter-count{font-size:10px;font-family:var(--mono);color:var(--muted);background:var(--bg);padding:2px 5px;border-radius:3px}
-.sidebar-footer{padding:12px;border-top:1px solid var(--border);background:var(--bg3)}
-.reset-btn{width:100%;padding:8px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text2);font-size:12px;cursor:pointer;transition:.15s}
+.filter-count{font-size:9px;font-family:var(--mono);color:var(--muted);background:var(--bg);padding:1px 4px;border-radius:2px}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border)}
+.reset-btn{width:100%;padding:8px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--text2);font-size:11px;cursor:pointer;transition:.15s}
 .reset-btn:hover{border-color:var(--red);color:var(--red)}
-.main{flex:1;margin-left:260px;display:flex;flex-direction:column}
-.topbar{height:56px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;display:flex;align-items:center;padding:0 20px;gap:16px}
-.search-box{flex:1;max-width:400px;position:relative}
+
+/* Main Content */
+.main{flex:1;margin-left:240px;padding:20px}
+.top-bar{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.search-box{flex:1;min-width:250px;max-width:400px;position:relative}
 .search-box::before{content:'🔍';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px}
-.search-input{width:100%;padding:8px 12px 8px 36px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px}
+.search-input{width:100%;padding:10px 12px 10px 36px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px}
 .search-input:focus{outline:none;border-color:var(--green)}
-.counter{font-family:var(--mono);font-size:12px;color:var(--text2);white-space:nowrap}
+.counter{font-family:var(--mono);font-size:12px;color:var(--text2);background:var(--bg2);padding:8px 14px;border-radius:6px}
 .counter .num{color:var(--green);font-weight:600}
-.mode-toggle{display:flex;background:var(--bg3);border-radius:6px;padding:3px;gap:3px}
-.mode-btn{padding:6px 12px;background:transparent;border:none;border-radius:4px;color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;transition:.15s;white-space:nowrap}
+.mode-toggle{display:flex;background:var(--bg2);border-radius:6px;padding:3px}
+.mode-btn{padding:8px 14px;background:transparent;border:none;border-radius:4px;color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;transition:.15s}
 .mode-btn:hover{color:var(--text)}
 .mode-btn.active{background:var(--green);color:var(--bg)}
-.content{flex:1;padding:20px}
-.category{margin-bottom:28px}
-.cat-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.cat-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px}
-.cat-title{font-size:16px;font-weight:600}
-.cat-count{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--bg3);padding:3px 8px;border-radius:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
+
+/* Category */
+.category{margin-bottom:24px}
+.cat-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.cat-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.cat-title{font-size:15px;font-weight:600}
+.cat-count{font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--bg2);padding:3px 8px;border-radius:10px}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+
+/* Card */
 .card{background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;transition:.2s}
-.card:hover{border-color:var(--green);box-shadow:0 4px 16px rgba(0,0,0,.3);transform:translateY(-2px)}
+.card:hover{border-color:var(--green);box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .card-head{padding:12px;border-bottom:1px solid var(--border)}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
 .badge{padding:2px 6px;border-radius:3px;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
 .b-proto{background:var(--bg3);color:var(--cyan);border:1px solid var(--cyan)}
-.b-phase{color:var(--bg)}
-.b-phase.setup{background:var(--cyan)}.b-phase.recon{background:var(--blue)}.b-phase.enum{background:var(--purple)}.b-phase.cred{background:var(--yellow)}.b-phase.exploit{background:var(--orange)}.b-phase.post{background:var(--red)}
-.b-noise{border:1px solid}
-.b-noise.low{color:var(--green);border-color:var(--green);background:rgba(63,185,80,.1)}
-.b-noise.medium{color:var(--yellow);border-color:var(--yellow);background:rgba(210,153,34,.1)}
-.b-noise.high{color:var(--red);border-color:var(--red);background:rgba(248,81,73,.1)}
-.card-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.b-phase{color:var(--bg)}.b-phase.setup{background:var(--cyan)}.b-phase.recon{background:var(--blue)}.b-phase.enum{background:var(--purple)}.b-phase.cred{background:var(--yellow)}.b-phase.exploit{background:var(--orange)}.b-phase.post{background:var(--red)}
+.b-noise{border:1px solid}.b-noise.low{color:var(--green);border-color:var(--green);background:rgba(63,185,80,.1)}.b-noise.medium{color:var(--yellow);border-color:var(--yellow);background:rgba(210,153,34,.1)}.b-noise.high{color:var(--red);border-color:var(--red);background:rgba(248,81,73,.1)}
+.card-title{font-size:13px;font-weight:600;margin-bottom:3px}
 .card-purpose{font-size:11px;color:var(--text2)}
 .card-body{padding:12px}
-.reqs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:10px}
+.reqs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:10px}
 .req-label{color:var(--muted)}
 .req-val{color:var(--text2);font-weight:500}
-.cmd-tpl{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:10px;font-family:var(--mono);font-size:11px;color:var(--green);overflow-x:auto;white-space:pre-wrap;word-break:break-all}
-.cmd-tpl .ph{color:var(--orange);font-weight:600}
-.gen-section{padding:12px;border-top:1px solid var(--border);background:var(--bg3)}
-.gen-title{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
-.gen-inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-bottom:10px}
-.gen-group{display:flex;flex-direction:column;gap:3px}
-.gen-label{font-size:9px;color:var(--muted);font-family:var(--mono)}
-.gen-input{padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:3px;color:var(--orange);font-family:var(--mono);font-size:11px}
-.gen-input:focus{outline:none;border-color:var(--orange)}
-.gen-output{background:var(--bg);border:1px solid var(--green);border-radius:4px;padding:10px;font-family:var(--mono);font-size:11px;color:var(--green);margin-bottom:10px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
-.gen-output .filled{color:var(--cyan);font-weight:600}
-.copy-btn{width:100%;padding:8px;background:#238636;border:none;border-radius:4px;color:var(--text);font-size:11px;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:6px}
-.copy-btn:hover{background:var(--green);color:var(--bg)}
-.copy-btn.copied{background:var(--cyan)}
+.cmd-box{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:10px;font-family:var(--mono);font-size:11px;color:var(--green);overflow-x:auto;white-space:pre-wrap;word-break:break-all;position:relative;min-height:40px}
+.cmd-box .ph{color:var(--orange);font-weight:600}
+.cmd-box .filled{color:var(--cyan);font-weight:600}
+.copy-btn{position:absolute;top:6px;right:6px;padding:4px 8px;background:var(--bg3);border:1px solid var(--border);border-radius:3px;color:var(--text2);font-size:10px;cursor:pointer;opacity:0;transition:.15s}
+.cmd-box:hover .copy-btn{opacity:1}
+.copy-btn:hover{background:var(--green);color:var(--bg);border-color:var(--green)}
+.copy-btn.copied{background:var(--cyan);color:var(--bg);border-color:var(--cyan);opacity:1}
+
+/* Details */
 .details{border-top:1px solid var(--border)}
-.details-toggle{width:100%;padding:8px;background:transparent;border:none;color:var(--muted);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:.15s}
+.details-toggle{width:100%;padding:6px;background:transparent;border:none;color:var(--muted);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:.1s}
 .details-toggle:hover{color:var(--text2);background:var(--bg3)}
 .details-toggle .arrow{transition:.15s}
 .details-toggle.expanded .arrow{transform:rotate(180deg)}
-.details-content{display:none;padding:12px;background:var(--bg3);font-size:11px}
+.details-content{display:none;padding:10px 12px;background:var(--bg3);font-size:10px}
 .details-content.show{display:block}
-.detail-row{display:flex;margin-bottom:6px}
-.detail-label{width:80px;color:var(--muted)}
+.detail-row{display:flex;margin-bottom:4px}
+.detail-label{width:70px;color:var(--muted)}
 .detail-val{flex:1;color:var(--text2)}
+
+/* Empty */
 .empty{text-align:center;padding:48px 16px;color:var(--muted)}
 .empty-icon{font-size:36px;margin-bottom:12px;opacity:.5}
 .empty-title{font-size:16px;font-weight:600;color:var(--text2);margin-bottom:6px}
+
+/* Toast */
 .toast{position:fixed;bottom:20px;right:20px;padding:10px 16px;background:var(--green);color:var(--bg);border-radius:6px;font-weight:600;font-size:12px;z-index:1000;opacity:0;transform:translateY(16px);transition:.2s;pointer-events:none}
 .toast.show{opacity:1;transform:translateY(0)}
-body.mode-quick .gen-section,body.mode-quick .details,body.mode-quick .card-purpose,body.mode-quick .reqs{display:none}
-body.mode-learning .details-content{display:block}
-body.mode-generator .gen-section{background:var(--bg2);border-top:2px solid var(--green)}
-.cat-installation .cat-icon{background:var(--cyan);color:var(--bg)}.cat-general .cat-icon{background:var(--blue);color:var(--bg)}.cat-smb .cat-icon{background:var(--purple);color:var(--bg)}.cat-ldap .cat-icon{background:var(--orange);color:var(--bg)}.cat-winrm .cat-icon{background:var(--cyan);color:var(--bg)}.cat-mssql .cat-icon{background:var(--yellow);color:var(--bg)}.cat-ssh .cat-icon{background:var(--green);color:var(--bg)}.cat-ftp .cat-icon{background:var(--blue);color:var(--bg)}.cat-rdp .cat-icon{background:var(--red);color:var(--bg)}.cat-wmi .cat-icon{background:var(--purple);color:var(--bg)}.cat-nfs .cat-icon{background:var(--orange);color:var(--bg)}.cat-external .cat-icon{background:var(--muted);color:var(--bg)}
-@media(max-width:1024px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.grid{grid-template-columns:1fr}}
+
+/* Mode styles */
+body.mode-quick .card-purpose,body.mode-quick .reqs,body.mode-quick .details{display:none}
+body.mode-quick .card-body{padding:8px 12px}
+
+/* Category colors */
+.cat-installation .cat-icon{background:var(--cyan);color:var(--bg)}
+.cat-general .cat-icon{background:var(--blue);color:var(--bg)}
+.cat-smb .cat-icon{background:var(--purple);color:var(--bg)}
+.cat-ldap .cat-icon{background:var(--orange);color:var(--bg)}
+.cat-winrm .cat-icon{background:var(--cyan);color:var(--bg)}
+.cat-mssql .cat-icon{background:var(--yellow);color:var(--bg)}
+.cat-ssh .cat-icon{background:var(--green);color:var(--bg)}
+.cat-ftp .cat-icon{background:var(--blue);color:var(--bg)}
+.cat-rdp .cat-icon{background:var(--red);color:var(--bg)}
+.cat-wmi .cat-icon{background:var(--purple);color:var(--bg)}
+.cat-nfs .cat-icon{background:var(--orange);color:var(--bg)}
+.cat-external .cat-icon{background:var(--muted);color:var(--bg)}
+
+@media(max-width:900px){
+.sidebar{display:none}
+.main{margin-left:0}
+.grid{grid-template-columns:1fr}
+.gen-bar-inputs{flex-direction:column}
+.gen-group input{width:100%}
+}
 </style>
 </head>
-<body class="mode-learning">
+<body class="mode-normal">
+<!-- Global Generator Bar -->
+<div class="gen-bar">
+<div class="gen-bar-header">
+<div class="gen-bar-title">
+<div class="logo">NX</div>
+<h1>NetExec Command Reference</h1>
+</div>
+<div class="gen-bar-nav">
+<a href="#" class="nav-link active">Commands</a>
+<a href="mindmap.html" class="nav-link">Mind Map</a>
+</div>
+</div>
+<div class="gen-bar-inputs">
+<div class="gen-group"><label>Target IP</label><input type="text" id="g-target" placeholder="192.168.1.100"></div>
+<div class="gen-group"><label>Username</label><input type="text" id="g-user" placeholder="administrator"></div>
+<div class="gen-group"><label>Password</label><input type="text" id="g-pass" placeholder="P@ssw0rd"></div>
+<div class="gen-group"><label>Domain</label><input type="text" id="g-domain" placeholder="CORP.LOCAL"></div>
+<div class="gen-group"><label>Hash (NT)</label><input type="text" id="g-hash" placeholder="aad3b435..."></div>
+<div class="gen-group"><label>Attacker IP</label><input type="text" id="g-attacker" placeholder="10.10.14.5"></div>
+<div class="gen-group"><label>Output File</label><input type="text" id="g-output" placeholder="output.txt"></div>
+<button class="gen-apply-btn" onclick="applyGlobals()">⚡ Apply All</button>
+<button class="gen-clear-btn" onclick="clearGlobals()">Clear</button>
+</div>
+</div>
+
 <div class="app">
+<!-- Sidebar -->
 <aside class="sidebar">
-<div class="sidebar-header"><div class="logo"><div class="logo-icon">NX</div><div><div class="logo-text">NetExec</div><div class="logo-sub">Command Reference</div></div></div></div>
 <div class="sidebar-content">
 <div class="filter-section"><div class="filter-title">Protocol</div><div class="filter-options" id="f-proto"></div></div>
 <div class="filter-section"><div class="filter-title">Attack Phase</div><div class="filter-options" id="f-phase"></div></div>
@@ -117,23 +183,27 @@ body.mode-generator .gen-section{background:var(--bg2);border-top:2px solid var(
 <div class="filter-section"><div class="filter-title">Credential Type</div><div class="filter-options" id="f-cred"></div></div>
 <div class="filter-section"><div class="filter-title">Noise Level</div><div class="filter-options" id="f-noise"></div></div>
 </div>
-<div class="sidebar-footer"><button class="reset-btn" onclick="resetFilters()">↺ Reset All Filters</button></div>
+<div class="sidebar-footer"><button class="reset-btn" onclick="resetFilters()">↺ Reset Filters</button></div>
 </aside>
-<div class="main">
-<header class="topbar">
-<div class="search-box"><input type="text" class="search-input" id="search" placeholder="Search commands..."></div>
-<div class="counter">Showing <span class="num" id="count">0</span> of <span class="num" id="total">0</span></div>
+
+<!-- Main Content -->
+<main class="main">
+<div class="top-bar">
+<div class="search-box"><input type="text" class="search-input" id="search" placeholder="Search commands, protocols, flags..."></div>
+<div class="counter">Showing <span class="num" id="count">0</span> of <span class="num" id="total">261</span></div>
 <div class="mode-toggle">
-<button class="mode-btn active" data-mode="learning" onclick="setMode('learning')">Learning</button>
-<button class="mode-btn" data-mode="quick" onclick="setMode('quick')">Quick Ref</button>
-<button class="mode-btn" data-mode="generator" onclick="setMode('generator')">Generator</button>
-</div>
-</header>
-<main class="content" id="content"></main>
+<button class="mode-btn active" data-mode="normal" onclick="setMode('normal')">Normal</button>
+<button class="mode-btn" data-mode="quick" onclick="setMode('quick')">Compact</button>
 </div>
 </div>
+<div id="content"></div>
+</main>
+</div>
+
 <div class="toast" id="toast">Copied!</div>
+
 <script>
+// 261 Commands Database - DO NOT MODIFY
 const cmds=[
 {id:1,n:"Install Rust",cat:"Installation & Setup",sub:"Unix/pipx",proto:"Setup",ph:"setup",noise:"low",acc:"Local",cred:"None",purp:"Install Rust (required dependency)",cmd:"curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"},
 {id:2,n:"Install pipx and git",cat:"Installation & Setup",sub:"Unix/pipx",proto:"Setup",ph:"setup",noise:"low",acc:"Local",cred:"None",purp:"Install pipx and git",cmd:"sudo apt install pipx git"},
@@ -165,7 +235,7 @@ const cmds=[
 {id:28,n:"Module Options",cat:"General Commands",sub:"Help",proto:"General",ph:"recon",noise:"low",acc:"Local",cred:"None",purp:"Show module options",cmd:"nxc <PROTOCOL> -M <MODULE> --options"},
 {id:29,n:"Target Hostname",cat:"General Commands",sub:"Targets",proto:"General",ph:"recon",noise:"low",acc:"Network",cred:"None",purp:"Single hostname target",cmd:"nxc <PROTOCOL> <HOSTNAME>"},
 {id:30,n:"Target Multiple IPs",cat:"General Commands",sub:"Targets",proto:"General",ph:"recon",noise:"medium",acc:"Network",cred:"None",purp:"Multiple IP addresses",cmd:"nxc <PROTOCOL> <IP1> <IP2>"},
-{id:31,n:"Target CIDR",cat:"General Commands",sub:"Targets",proto:"General",ph:"recon",noise:"high",acc:"Network",cred:"None",purp:"Target subnet",cmd:"nxc <PROTOCOL> <IP>/24"},
+{id:31,n:"Target CIDR",cat:"General Commands",sub:"Targets",proto:"General",ph:"recon",noise:"high",acc:"Network",cred:"None",purp:"Target subnet",cmd:"nxc <PROTOCOL> <TARGET>/24"},
 {id:32,n:"Target Range",cat:"General Commands",sub:"Targets",proto:"General",ph:"recon",noise:"high",acc:"Network",cred:"None",purp:"IP address range",cmd:"nxc <PROTOCOL> <IP_START>-<IP_END>"},
 {id:33,n:"Target File",cat:"General Commands",sub:"Targets",proto:"General",ph:"recon",noise:"medium",acc:"Network",cred:"None",purp:"Targets from file",cmd:"nxc <PROTOCOL> <TARGETS_FILE>"},
 {id:34,n:"Basic Auth",cat:"General Commands",sub:"Credentials",proto:"General",ph:"enum",noise:"medium",acc:"Network",cred:"Password",purp:"Username and password auth",cmd:"nxc <PROTOCOL> <TARGET> -u <USER> -p <PASS>"},
@@ -325,10 +395,10 @@ const cmds=[
 {id:188,n:"Get Hosts Only",cat:"LDAP Protocol",sub:"Network",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Password",purp:"Extract hosts only",cmd:"nxc ldap <TARGET> -u <USER> -p <PASS> -M get-network -o ONLY_HOSTS=true"},
 {id:189,n:"Get All Network",cat:"LDAP Protocol",sub:"Network",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Password",purp:"All network info",cmd:"nxc ldap <TARGET> -u <USER> -p <PASS> -M get-network -o ALL=true"},
 {id:190,n:"LDAP Signing Check",cat:"LDAP Protocol",sub:"LDAP Signing",proto:"LDAP",ph:"recon",noise:"low",acc:"Domain",cred:"Password",purp:"Check LDAP signing",cmd:"nxc ldap <TARGET> -u <USER> -p <PASS> -M ldap-checker"},
-{id:191,n:"DACL Read",cat:"LDAP Protocol",sub:"DACL",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Ticket",purp:"Read DACLs for user",cmd:"nxc ldap <TARGET> -k --kdcHost <KDC> -M daclread -o TARGET=Administrator ACTION=read"},
-{id:192,n:"DACL Principal",cat:"LDAP Protocol",sub:"DACL",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Ticket",purp:"Filter by principal",cmd:"nxc ldap <TARGET> -k --kdcHost <KDC> -M daclread -o TARGET=Administrator ACTION=read PRINCIPAL=<USER>"},
-{id:193,n:"Find DCSync Rights",cat:"LDAP Protocol",sub:"DACL",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Ticket",purp:"Find DCSync rights",cmd:'nxc ldap <TARGET> -k --kdcHost <KDC> -M daclread -o TARGET_DN="DC=<DOMAIN>,DC=LOCAL" ACTION=read RIGHTS=DCSync'},
-{id:194,n:"DACL Backup",cat:"LDAP Protocol",sub:"DACL",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Ticket",purp:"Backup DACLs",cmd:"nxc ldap <TARGET> -k --kdcHost <KDC> -M daclread -o TARGET=<TARGETS_FILE> ACTION=backup"},
+{id:191,n:"DACL Read",cat:"LDAP Protocol",sub:"DACL",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Ticket",purp:"Read DACLs for user",cmd:"nxc ldap <TARGET> -k --kdcHost <KDC_HOST> -M daclread -o TARGET=Administrator ACTION=read"},
+{id:192,n:"DACL Principal",cat:"LDAP Protocol",sub:"DACL",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Ticket",purp:"Filter by principal",cmd:"nxc ldap <TARGET> -k --kdcHost <KDC_HOST> -M daclread -o TARGET=Administrator ACTION=read PRINCIPAL=<USER>"},
+{id:193,n:"Find DCSync Rights",cat:"LDAP Protocol",sub:"DACL",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Ticket",purp:"Find DCSync rights",cmd:'nxc ldap <TARGET> -k --kdcHost <KDC_HOST> -M daclread -o TARGET_DN="DC=<DOMAIN>,DC=LOCAL" ACTION=read RIGHTS=DCSync'},
+{id:194,n:"DACL Backup",cat:"LDAP Protocol",sub:"DACL",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Ticket",purp:"Backup DACLs",cmd:"nxc ldap <TARGET> -k --kdcHost <KDC_HOST> -M daclread -o TARGET=<TARGETS_FILE> ACTION=backup"},
 {id:195,n:"BloodHound All",cat:"LDAP Protocol",sub:"BloodHound",proto:"LDAP",ph:"enum",noise:"high",acc:"Domain",cred:"Password",purp:"Collect all BH data",cmd:"nxc ldap <TARGET> -u <USER> -p <PASS> --bloodhound --collection All"},
 {id:196,n:"BloodHound Select",cat:"LDAP Protocol",sub:"BloodHound",proto:"LDAP",ph:"enum",noise:"medium",acc:"Domain",cred:"Password",purp:"BH specific collection",cmd:"nxc ldap <TARGET> -u <USER> -p <PASS> --bloodhound --collection <METHOD1>,<METHOD2>"},
 {id:197,n:"List DCs",cat:"LDAP Protocol",sub:"DC List",proto:"LDAP",ph:"enum",noise:"low",acc:"Domain",cred:"Password",purp:"List Domain Controllers",cmd:"nxc ldap <TARGET> -u <USER> -p <PASS> --dc-list"},
@@ -391,139 +461,249 @@ const cmds=[
 {id:254,n:"NFS List Root",cat:"NFS Protocol",sub:"Root Escape",proto:"NFS",ph:"exploit",noise:"high",acc:"Network",cred:"None",purp:"List root filesystem",cmd:"nxc nfs <TARGET> --ls '/'"},
 {id:255,n:"smbclient Anon",cat:"External Tools",sub:"SMB Tools",proto:"External",ph:"enum",noise:"low",acc:"Network",cred:"None",purp:"Anonymous SMB enum",cmd:'smbclient -N -U "" -L \\\\\\\\<TARGET>'},
 {id:256,n:"rpcclient Anon",cat:"External Tools",sub:"SMB Tools",proto:"External",ph:"enum",noise:"low",acc:"Network",cred:"None",purp:"Anonymous RPC enum",cmd:'rpcclient -N -U "" -L \\\\\\\\<TARGET>'},
-{id:257,n:"rpcclient enumdomusers",cat:"External Tools",sub:"SMB Tools",proto:"External",ph:"enum",noise:"low",acc:"Network",cred:"None",purp:"RPC user enumeration",cmd:"rpcclient \$> enumdomusers"},
+{id:257,n:"rpcclient enumdomusers",cat:"External Tools",sub:"SMB Tools",proto:"External",ph:"enum",noise:"low",acc:"Network",cred:"None",purp:"RPC user enumeration",cmd:"rpcclient \\$> enumdomusers"},
 {id:258,n:"Nmap SMB Signing",cat:"External Tools",sub:"Network Scan",proto:"External",ph:"recon",noise:"low",acc:"Network",cred:"None",purp:"Check SMB signing",cmd:"nmap --script smb-security-mode.nse,smb2-security-mode.nse -p445 <TARGET>"},
 {id:259,n:"Hashcat ASREPRoast",cat:"External Tools",sub:"Password Crack",proto:"External",ph:"cred",noise:"low",acc:"Local",cred:"None",purp:"Crack ASREPRoast hashes",cmd:"hashcat -m18200 <HASHES_FILE> <WORDLIST>"},
 {id:260,n:"Hashcat Kerberoast",cat:"External Tools",sub:"Password Crack",proto:"External",ph:"cred",noise:"low",acc:"Local",cred:"None",purp:"Crack Kerberoast hashes",cmd:"hashcat -m13100 <HASHES_FILE> <WORDLIST>"},
 {id:261,n:"PowerShell Add DA",cat:"External Tools",sub:"PowerShell",proto:"External",ph:"post",noise:"high",acc:"Admin",cred:"Password",purp:"Add user to Domain Admins",cmd:"powershell.exe \"Invoke-Command -ComputerName <DC> -ScriptBlock {Add-ADGroupMember -Identity 'Domain Admins' -Members <USER>}\""}
 ];
-const filters={proto:[],phase:[],acc:[],cred:[],noise:[]};
-const phLabels={setup:'Setup',recon:'Reconnaissance',enum:'Enumeration',cred:'Credential Access',exploit:'Exploitation',post:'Post-Exploitation'};
-let mode='learning',search='';
+// END OF 261 COMMANDS
 
-document.addEventListener('DOMContentLoaded',()=>{
-initFilters();render();
-document.getElementById('search').addEventListener('input',e=>{search=e.target.value.toLowerCase();render()});
-document.getElementById('total').textContent=cmds.length;
-console.log('NetExec Reference: '+cmds.length+' commands loaded');
+// Global variables mapping
+const globalVars = {
+    '<TARGET>': 'g-target',
+    '<USER>': 'g-user',
+    '<PASS>': 'g-pass',
+    '<DOMAIN>': 'g-domain',
+    '<NT_HASH>': 'g-hash',
+    '<ATTACKER_IP>': 'g-attacker',
+    '<OUTPUT_FILE>': 'g-output'
+};
+
+const filters = {proto:[],phase:[],acc:[],cred:[],noise:[]};
+const phLabels = {setup:'Setup',recon:'Reconnaissance',enum:'Enumeration',cred:'Credential Access',exploit:'Exploitation',post:'Post-Exploitation'};
+let search = '';
+
+document.addEventListener('DOMContentLoaded', () => {
+    initFilters();
+    render();
+    document.getElementById('search').addEventListener('input', e => {
+        search = e.target.value.toLowerCase();
+        render();
+    });
+    document.getElementById('total').textContent = cmds.length;
+    console.log('NetExec Reference v2: ' + cmds.length + ' commands loaded');
 });
 
-function initFilters(){
-const protos=['Setup','General','SMB','LDAP','WinRM','MSSQL','SSH','FTP','RDP','WMI','NFS','External'];
-const phases=['setup','recon','enum','cred','exploit','post'];
-const accs=['Local','Network','Domain','Admin','DC Admin'];
-const creds=['None','Password','Hash','Ticket','Certificate','LAPS','Database'];
-const noises=['low','medium','high'];
+function initFilters() {
+    const protos = ['Setup','General','SMB','LDAP','WinRM','MSSQL','SSH','FTP','RDP','WMI','NFS','External'];
+    const phases = ['setup','recon','enum','cred','exploit','post'];
+    const accs = ['Local','Network','Domain','Admin','DC Admin'];
+    const creds = ['None','Password','Hash','Ticket','Certificate','LAPS','Database'];
+    const noises = ['low','medium','high'];
 
-mkFilters('f-proto','proto',protos,p=>cmds.filter(c=>c.proto===p).length);
-mkFilters('f-phase','phase',phases,p=>cmds.filter(c=>c.ph===p).length,phLabels);
-mkFilters('f-access','acc',accs,a=>cmds.filter(c=>c.acc===a).length);
-mkFilters('f-cred','cred',creds,c=>cmds.filter(x=>x.cred===c).length);
-mkFilters('f-noise','noise',noises,n=>cmds.filter(c=>c.noise===n).length,{low:'Low',medium:'Medium',high:'High'});
+    mkFilters('f-proto','proto',protos,p=>cmds.filter(c=>c.proto===p).length);
+    mkFilters('f-phase','phase',phases,p=>cmds.filter(c=>c.ph===p).length,phLabels);
+    mkFilters('f-access','acc',accs,a=>cmds.filter(c=>c.acc===a).length);
+    mkFilters('f-cred','cred',creds,c=>cmds.filter(x=>x.cred===c).length);
+    mkFilters('f-noise','noise',noises,n=>cmds.filter(c=>c.noise===n).length,{low:'Low',medium:'Medium',high:'High'});
 }
 
-function mkFilters(id,type,vals,countFn,labels={}){
-const el=document.getElementById(id);
-el.innerHTML=vals.map(v=>`<label class="filter-opt"><input type="checkbox" data-type="${type}" data-val="${v}"><span class="filter-label">${labels[v]||v}</span><span class="filter-count">${countFn(v)}</span></label>`).join('');
-el.querySelectorAll('input').forEach(cb=>cb.addEventListener('change',e=>{
-const t=e.target.dataset.type,v=e.target.dataset.val;
-if(e.target.checked){if(!filters[t].includes(v))filters[t].push(v)}
-else{filters[t]=filters[t].filter(x=>x!==v)}
-e.target.closest('.filter-opt').classList.toggle('active',e.target.checked);
-render();
-}));
+function mkFilters(id,type,vals,countFn,labels={}) {
+    const el = document.getElementById(id);
+    el.innerHTML = vals.map(v => `<label class="filter-opt"><input type="checkbox" data-type="${type}" data-val="${v}"><span class="filter-label">${labels[v]||v}</span><span class="filter-count">${countFn(v)}</span></label>`).join('');
+    el.querySelectorAll('input').forEach(cb => cb.addEventListener('change', e => {
+        const t = e.target.dataset.type, v = e.target.dataset.val;
+        if(e.target.checked) { if(!filters[t].includes(v)) filters[t].push(v) }
+        else { filters[t] = filters[t].filter(x => x !== v) }
+        e.target.closest('.filter-opt').classList.toggle('active', e.target.checked);
+        render();
+    }));
 }
 
-function resetFilters(){
-Object.keys(filters).forEach(k=>filters[k]=[]);
-document.querySelectorAll('.filter-opt input').forEach(cb=>{cb.checked=false;cb.closest('.filter-opt').classList.remove('active')});
-document.getElementById('search').value='';search='';render();
+function resetFilters() {
+    Object.keys(filters).forEach(k => filters[k] = []);
+    document.querySelectorAll('.filter-opt input').forEach(cb => {
+        cb.checked = false;
+        cb.closest('.filter-opt').classList.remove('active');
+    });
+    document.getElementById('search').value = '';
+    search = '';
+    render();
 }
 
-function filterCmds(){
-return cmds.filter(c=>{
-if(search){const s=[c.n,c.cat,c.sub,c.proto,c.purp,c.cmd].join(' ').toLowerCase();if(!s.includes(search))return false}
-if(filters.proto.length&&!filters.proto.includes(c.proto))return false;
-if(filters.phase.length&&!filters.phase.includes(c.ph))return false;
-if(filters.acc.length&&!filters.acc.includes(c.acc))return false;
-if(filters.cred.length&&!filters.cred.includes(c.cred))return false;
-if(filters.noise.length&&!filters.noise.includes(c.noise))return false;
-return true;
-});
+function filterCmds() {
+    return cmds.filter(c => {
+        if(search) {
+            const s = [c.n, c.cat, c.sub, c.proto, c.purp, c.cmd].join(' ').toLowerCase();
+            if(!s.includes(search)) return false;
+        }
+        if(filters.proto.length && !filters.proto.includes(c.proto)) return false;
+        if(filters.phase.length && !filters.phase.includes(c.ph)) return false;
+        if(filters.acc.length && !filters.acc.includes(c.acc)) return false;
+        if(filters.cred.length && !filters.cred.includes(c.cred)) return false;
+        if(filters.noise.length && !filters.noise.includes(c.noise)) return false;
+        return true;
+    });
 }
 
-function render(){
-const el=document.getElementById('content'),fc=filterCmds();
-document.getElementById('count').textContent=fc.length;
-if(!fc.length){el.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No commands found</div><div class="empty-text">Try adjusting filters</div></div>';return}
-const g={};fc.forEach(c=>{if(!g[c.cat])g[c.cat]=[];g[c.cat].push(c)});
-const cats=['Installation & Setup','General Commands','SMB Protocol','LDAP Protocol','WinRM Protocol','MSSQL Protocol','SSH Protocol','FTP Protocol','RDP Protocol','WMI Protocol','NFS Protocol','External Tools'];
-const icons={['Installation & Setup']:'⚙️',['General Commands']:'📋',['SMB Protocol']:'📁',['LDAP Protocol']:'🔍',['WinRM Protocol']:'🖥️',['MSSQL Protocol']:'🗄️',['SSH Protocol']:'🔐',['FTP Protocol']:'📤',['RDP Protocol']:'🖼️',['WMI Protocol']:'⚡',['NFS Protocol']:'💾',['External Tools']:'🔧'};
-const cls={['Installation & Setup']:'cat-installation',['General Commands']:'cat-general',['SMB Protocol']:'cat-smb',['LDAP Protocol']:'cat-ldap',['WinRM Protocol']:'cat-winrm',['MSSQL Protocol']:'cat-mssql',['SSH Protocol']:'cat-ssh',['FTP Protocol']:'cat-ftp',['RDP Protocol']:'cat-rdp',['WMI Protocol']:'cat-wmi',['NFS Protocol']:'cat-nfs',['External Tools']:'cat-external'};
-let h='';
-cats.forEach(cat=>{if(g[cat]){
-h+=`<section class="category ${cls[cat]}"><div class="cat-header"><div class="cat-icon">${icons[cat]}</div><h2 class="cat-title">${cat}</h2><span class="cat-count">${g[cat].length}</span></div><div class="grid">${g[cat].map(renderCard).join('')}</div></section>`;
-}});
-el.innerHTML=h;
-el.querySelectorAll('.gen-input').forEach(i=>i.addEventListener('input',handleGen));
-el.querySelectorAll('.details-toggle').forEach(b=>b.addEventListener('click',toggleDetails));
+function applyGlobals() {
+    render();
+    showToast('Values applied to all commands!');
 }
 
-function renderCard(c){
-const phs=extractPH(c.cmd),hasPH=phs.length>0;
-return `<div class="card" data-id="${c.id}">
+function clearGlobals() {
+    Object.values(globalVars).forEach(id => {
+        document.getElementById(id).value = '';
+    });
+    render();
+    showToast('All values cleared');
+}
+
+function getGlobalValue(placeholder) {
+    const inputId = globalVars[placeholder];
+    if(inputId) {
+        const el = document.getElementById(inputId);
+        return el ? el.value : '';
+    }
+    return '';
+}
+
+function processCommand(cmd) {
+    let result = cmd;
+    let hasReplacement = false;
+    
+    // Replace global placeholders
+    Object.keys(globalVars).forEach(ph => {
+        const val = getGlobalValue(ph);
+        if(val) {
+            const regex = new RegExp(ph.replace(/[<>]/g, '\\$&'), 'g');
+            result = result.replace(regex, `<span class="filled">${escHtml(val)}</span>`);
+            hasReplacement = true;
+        }
+    });
+    
+    // Highlight remaining placeholders
+    result = result.replace(/<([A-Z0-9_]+)>/g, '<span class="ph">&lt;$1&gt;</span>');
+    
+    return result;
+}
+
+function getRawCommand(cmd) {
+    let result = cmd;
+    Object.keys(globalVars).forEach(ph => {
+        const val = getGlobalValue(ph);
+        if(val) {
+            const regex = new RegExp(ph.replace(/[<>]/g, '\\$&'), 'g');
+            result = result.replace(regex, val);
+        }
+    });
+    return result;
+}
+
+function escHtml(t) {
+    const d = document.createElement('div');
+    d.textContent = t;
+    return d.innerHTML;
+}
+
+function render() {
+    const el = document.getElementById('content');
+    const fc = filterCmds();
+    document.getElementById('count').textContent = fc.length;
+    
+    if(!fc.length) {
+        el.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No commands found</div><div class="empty-text">Try adjusting filters</div></div>';
+        return;
+    }
+    
+    const g = {};
+    fc.forEach(c => { if(!g[c.cat]) g[c.cat] = []; g[c.cat].push(c) });
+    
+    const cats = ['Installation & Setup','General Commands','SMB Protocol','LDAP Protocol','WinRM Protocol','MSSQL Protocol','SSH Protocol','FTP Protocol','RDP Protocol','WMI Protocol','NFS Protocol','External Tools'];
+    const icons = {['Installation & Setup']:'⚙️',['General Commands']:'📋',['SMB Protocol']:'📁',['LDAP Protocol']:'🔍',['WinRM Protocol']:'🖥️',['MSSQL Protocol']:'🗄️',['SSH Protocol']:'🔐',['FTP Protocol']:'📤',['RDP Protocol']:'🖼️',['WMI Protocol']:'⚡',['NFS Protocol']:'💾',['External Tools']:'🔧'};
+    const cls = {['Installation & Setup']:'cat-installation',['General Commands']:'cat-general',['SMB Protocol']:'cat-smb',['LDAP Protocol']:'cat-ldap',['WinRM Protocol']:'cat-winrm',['MSSQL Protocol']:'cat-mssql',['SSH Protocol']:'cat-ssh',['FTP Protocol']:'cat-ftp',['RDP Protocol']:'cat-rdp',['WMI Protocol']:'cat-wmi',['NFS Protocol']:'cat-nfs',['External Tools']:'cat-external'};
+    
+    let h = '';
+    cats.forEach(cat => {
+        if(g[cat]) {
+            h += `<section class="category ${cls[cat]}"><div class="cat-header"><div class="cat-icon">${icons[cat]}</div><h2 class="cat-title">${cat}</h2><span class="cat-count">${g[cat].length}</span></div><div class="grid">${g[cat].map(renderCard).join('')}</div></section>`;
+        }
+    });
+    el.innerHTML = h;
+    
+    el.querySelectorAll('.details-toggle').forEach(b => b.addEventListener('click', toggleDetails));
+}
+
+function renderCard(c) {
+    const processedCmd = processCommand(c.cmd);
+    return `<div class="card" data-id="${c.id}">
 <div class="card-head"><div class="badges"><span class="badge b-proto">${c.proto}</span><span class="badge b-phase ${c.ph}">${phLabels[c.ph]}</span><span class="badge b-noise ${c.noise}">${c.noise.toUpperCase()}</span></div>
 <h3 class="card-title">${c.n}</h3><p class="card-purpose">${c.purp}</p></div>
 <div class="card-body"><div class="reqs"><div class="req"><span class="req-label">Access:</span> <span class="req-val">${c.acc}</span></div><div class="req"><span class="req-label">Creds:</span> <span class="req-val">${c.cred}</span></div><div class="req"><span class="req-label">Context:</span> <span class="req-val">${c.sub}</span></div></div>
-<div class="cmd-tpl" data-orig="${esc(c.cmd)}">${hlPH(c.cmd)}</div></div>
-${hasPH?renderGen(c.id,c.cmd,phs):renderSimple(c.id,c.cmd)}
+<div class="cmd-box" data-raw="${escHtml(c.cmd)}">${processedCmd}<button class="copy-btn" onclick="copyCmd(this, event)">📋 Copy</button></div></div>
 <div class="details"><button class="details-toggle" data-id="${c.id}"><span class="arrow">▼</span> Details</button><div class="details-content" id="det-${c.id}"><div class="detail-row"><span class="detail-label">Subcategory:</span><span class="detail-val">${c.sub}</span></div><div class="detail-row"><span class="detail-label">Command ID:</span><span class="detail-val">#${c.id}</span></div></div></div>
 </div>`;
 }
 
-function extractPH(cmd){const r=/<([A-Z0-9_]+)>/g,m=[];let x;const s=new Set();while((x=r.exec(cmd))!==null){if(!s.has(x[1])){s.add(x[1]);m.push(x[1])}}return m}
-function hlPH(cmd){return esc(cmd).replace(/&lt;([A-Z0-9_]+)&gt;/g,'<span class="ph">&lt;$1&gt;</span>')}
-function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
-
-function renderGen(id,cmd,phs){
-const ins=phs.map(p=>`<div class="gen-group"><label class="gen-label">${p}</label><input type="text" class="gen-input" data-id="${id}" data-ph="${p}" placeholder="<${p}>"></div>`).join('');
-return `<div class="gen-section"><div class="gen-title">⚡ Generator</div><div class="gen-inputs">${ins}</div><div class="gen-output" id="out-${id}" data-orig="${esc(cmd)}">${hlPH(cmd)}</div><button class="copy-btn" onclick="copyCmd(${id})">📋 Copy</button></div>`;
+function toggleDetails(e) {
+    const id = e.currentTarget.dataset.id;
+    const det = document.getElementById('det-' + id);
+    const show = det.classList.toggle('show');
+    e.currentTarget.classList.toggle('expanded', show);
 }
 
-function renderSimple(id,cmd){
-return `<div class="gen-section"><div class="gen-title">⚡ Command</div><div class="gen-output" id="out-${id}" data-orig="${esc(cmd)}">${esc(cmd)}</div><button class="copy-btn" onclick="copyCmd(${id})">📋 Copy</button></div>`;
+function copyCmd(btn, event) {
+    event.stopPropagation();
+    const cmdBox = btn.parentElement;
+    const rawCmd = cmdBox.dataset.raw;
+    const finalCmd = getRawCommand(rawCmd);
+    
+    navigator.clipboard.writeText(finalCmd).then(() => {
+        btn.classList.add('copied');
+        btn.textContent = '✓ Copied!';
+        showToast('Command copied!');
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.textContent = '📋 Copy';
+        }, 2000);
+    }).catch(err => {
+        // Fallback for older browsers
+        const ta = document.createElement('textarea');
+        ta.value = finalCmd;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            btn.classList.add('copied');
+            btn.textContent = '✓ Copied!';
+            showToast('Command copied!');
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.textContent = '📋 Copy';
+            }, 2000);
+        } catch(e) {
+            showToast('Copy failed');
+        }
+        document.body.removeChild(ta);
+    });
 }
 
-function handleGen(e){
-const id=e.target.dataset.id,el=document.getElementById('out-'+id),orig=el.dataset.orig;
-const ins=document.querySelectorAll(`.gen-input[data-id="${id}"]`);
-let cmd=orig;
-ins.forEach(i=>{
-const ph=i.dataset.ph,v=i.value||`<${ph}>`;
-const re=new RegExp(`<${ph}>`,'g');
-cmd=i.value?cmd.replace(re,`<span class="filled">${esc(v)}</span>`):cmd.replace(re,`<span class="ph">&lt;${ph}&gt;</span>`);
-});
-el.innerHTML=cmd;
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
 }
 
-function toggleDetails(e){
-const id=e.currentTarget.dataset.id,det=document.getElementById('det-'+id),show=det.classList.toggle('show');
-e.currentTarget.classList.toggle('expanded',show);
+function setMode(m) {
+    document.body.className = 'mode-' + m;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
 }
 
-function copyCmd(id){
-const el=document.getElementById('out-'+id),cmd=el.textContent||el.innerText;
-navigator.clipboard.writeText(cmd.trim()).then(()=>{
-showToast('Copied!');
-const btn=el.parentElement.querySelector('.copy-btn');
-btn.classList.add('copied');btn.innerHTML='✓ Copied!';
-setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML='📋 Copy'},2e3);
-});
-}
-
-function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2e3)}
-function setMode(m){mode=m;document.body.className='mode-'+m;document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m))}
-console.log('Rendered: '+cmds.length+'/'+cmds.length+' — COMPLETE');
+console.log('Rendered: ' + cmds.length + '/' + cmds.length + ' — COMPLETE');
 </script>
 </body>
 </html>
